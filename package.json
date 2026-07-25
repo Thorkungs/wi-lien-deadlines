@@ -44,11 +44,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/USERNAME/wi-lien-deadlines.git"
+    "url": "git+https://github.com/Thorkungs/wi-lien-deadlines.git"
   },
   "bugs": {
-    "url": "https://github.com/USERNAME/wi-lien-deadlines/issues"
+    "url": "https://github.com/Thorkungs/wi-lien-deadlines/issues"
   },
-  "homepage": "https://github.com/USERNAME/wi-lien-deadlines#readme",
+  "homepage": "https://github.com/Thorkungs/wi-lien-deadlines#readme",
   "dependencies": {}
 }

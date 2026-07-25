@@ -1,6 +1,6 @@
 # wi-lien-deadlines
 
-[![CI](https://github.com/USERNAME/wi-lien-deadlines/actions/workflows/ci.yml/badge.svg)](https://github.com/USERNAME/wi-lien-deadlines/actions/workflows/ci.yml)
+[![CI](https://github.com/Thorkungs/wi-lien-deadlines/actions/workflows/ci.yml/badge.svg)](https://github.com/Thorkungs/wi-lien-deadlines/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-informational)](https://nodejs.org)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-success)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -17,7 +17,7 @@ owner, and a claimant excused from the preliminary notice still owes the notice 
 This library encodes those rules as pure functions with an exhaustive test suite, so the arithmetic
 is auditable instead of tribal.
 
-**[→ Try the calculator in your browser](https://USERNAME.github.io/wi-lien-deadlines/)**
+**[→ Try the calculator in your browser](https://Thorkungs.github.io/wi-lien-deadlines/)**
 
 > **Not legal advice.** This is a scheduling aid. It does not know your facts, does not account for
 > case law construing these sections, and does not create an attorney-client relationship. Verify
