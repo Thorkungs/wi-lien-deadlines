@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['20', '22', '24']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      # There are no dependencies to install — that is the point.
+      - name: Verify the dependency tree is empty
+        shell: bash
+        run: |
+          count=$(node -p "Object.keys(require('./package.json').dependencies || {}).length")
+          if [ "$count" != "0" ]; then
+            echo "Expected zero dependencies, found $count"
+            exit 1
+          fi
+
+      - name: Run tests
+        run: npm test
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm run coverage
+
+  timezone:
+    name: Date math under a hostile time zone
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Half-hour offsets and a southern-hemisphere DST zone are where
+        # local-time date arithmetic breaks.
+        tz: ['UTC', 'America/Chicago', 'Pacific/Kiritimati', 'Australia/Lord_Howe', 'Asia/Kathmandu']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run tests in ${{ matrix.tz }}
+        run: npm test
+        env:
+          TZ: ${{ matrix.tz }}

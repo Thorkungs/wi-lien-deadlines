@@ -1,0 +1,54 @@
+{
+  "name": "wi-lien-deadlines",
+  "version": "1.0.0",
+  "description": "Wisconsin construction lien deadlines (Wis. Stat. ch. 779) computed from the statute, with citations. Zero dependencies.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./dates": "./src/dates.js",
+    "./holidays": "./src/holidays.js",
+    "./statutes": "./src/statutes.js"
+  },
+  "bin": {
+    "wi-lien": "./bin/cli.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "test:watch": "node --test --watch \"test/*.test.js\"",
+    "coverage": "node --test --experimental-test-coverage \"test/*.test.js\"",
+    "serve": "node scripts/serve.js",
+    "demo": "node bin/cli.js --role subcontractor --first 2026-03-02 --last 2026-06-30 --units 1"
+  },
+  "keywords": [
+    "wisconsin",
+    "construction-lien",
+    "mechanics-lien",
+    "lien-waiver",
+    "title-insurance",
+    "escrow",
+    "deadlines",
+    "legal-tech",
+    "wis-stat-779"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/USERNAME/wi-lien-deadlines.git"
+  },
+  "bugs": {
+    "url": "https://github.com/USERNAME/wi-lien-deadlines/issues"
+  },
+  "homepage": "https://github.com/USERNAME/wi-lien-deadlines#readme",
+  "dependencies": {}
+}

@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wisconsin Construction Lien Deadline Calculator</title>
+<meta name="description" content="Compute Wisconsin construction lien deadlines under Wis. Stat. ch. 779, with a citation for every date.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #16181d;
+    --muted: #5c6370;
+    --line: #dfe3e8;
+    --accent: #1f4e79;
+    --accent-ink: #ffffff;
+    --red: #b3261e;
+    --red-bg: #fdecea;
+    --amber: #8a5a00;
+    --amber-bg: #fdf3e0;
+    --green: #1c6b3f;
+    --green-bg: #e8f5ed;
+    --blue: #1f4e79;
+    --blue-bg: #e9f0f7;
+    --gray-bg: #eef0f3;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --panel: #1c1f25;
+      --ink: #e8eaed;
+      --muted: #9aa3b0;
+      --line: #2e333c;
+      --accent: #7aa9d6;
+      --accent-ink: #10131a;
+      --red: #f29d97;
+      --red-bg: #3a1f1d;
+      --amber: #e7bd76;
+      --amber-bg: #3a2f1a;
+      --green: #8ed4a9;
+      --green-bg: #1b3327;
+      --blue: #9dc4e8;
+      --blue-bg: #1c2833;
+      --gray-bg: #23272e;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent); }
+
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 22px 20px 18px;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 21px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13.5px; margin: 0; }
+  .sub code { background: var(--gray-bg); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 340px 1fr; align-items: start; }
+  /* Grid items default to min-width:auto, which lets the wide JSON block push
+     the whole page sideways. Constrain the tracks and let the block scroll. */
+  main > * { min-width: 0; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .card + .card { margin-top: 16px; }
+  h2 { margin: 0 0 14px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; }
+
+  label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin: 0 0 4px; }
+  .field { margin-bottom: 13px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input[type="date"], input[type="number"], select {
+    width: 100%; padding: 7px 9px; font: inherit; font-size: 14px;
+    color: var(--ink); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 7px;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .check { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 13.5px; font-weight: 400; color: var(--ink); }
+  .check input { margin: 3px 0 0; flex-shrink: 0; }
+
+  details { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+
+  .actions { display: flex; gap: 8px; margin-top: 14px; }
+  button {
+    font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+    padding: 8px 14px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink);
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:hover { filter: brightness(1.06); }
+
+  .notice-box { background: var(--blue-bg); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 7px; padding: 12px 14px; font-size: 13.5px; margin-bottom: 16px; }
+  .notice-box strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px; }
+
+  ol.deadlines { list-style: none; margin: 0; padding: 0; }
+  ol.deadlines li { border: 1px solid var(--line); border-radius: 8px; padding: 13px 14px; margin-bottom: 10px; background: var(--panel); }
+  .dl-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .pill { font-size: 10.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+  .pill.missed, .pill.expired, .pill.due-today { background: var(--red-bg); color: var(--red); }
+  .pill.due-soon { background: var(--amber-bg); color: var(--amber); }
+  .pill.upcoming { background: var(--blue-bg); color: var(--blue); }
+  .pill.satisfied { background: var(--green-bg); color: var(--green); }
+  .pill.pending-event, .pill.not-required, .pill.unknown { background: var(--gray-bg); color: var(--muted); }
+  .dl-label { font-weight: 650; flex: 1; min-width: 180px; }
+  .dl-date { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 15px; }
+  .dl-rel { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .dl-meta { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .dl-meta a { text-decoration: none; border-bottom: 1px dotted currentColor; }
+  .dl-note { margin-top: 5px; font-size: 12.5px; color: var(--muted); }
+
+  .warn { background: var(--amber-bg); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 7px; padding: 11px 13px; font-size: 13px; margin-bottom: 9px; }
+  .err { background: var(--red-bg); border-left: 3px solid var(--red); border-radius: 7px; padding: 11px 13px; font-size: 13.5px; }
+
+  footer { max-width: 1080px; margin: 0 auto; padding: 8px 20px 40px; color: var(--muted); font-size: 12.5px; }
+  .disclaimer { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+  .disclaimer strong { color: var(--ink); }
+
+  pre#json { max-height: 320px; overflow: auto; background: var(--gray-bg); border-radius: 7px; padding: 12px; font-size: 12px; line-height: 1.45; margin: 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Wisconsin Construction Lien Deadlines</h1>
+    <p class="sub">
+      Every date computed from <code>Wis. Stat. ch. 779</code> and <code>s. 990.001(4)</code>, with the citation attached.
+      Runs entirely in your browser — nothing is uploaded.
+    </p>
+  </div>
+</header>
+
+<main>
+  <form id="form" class="card" autocomplete="off">
+    <h2>The claim</h2>
+
+    <div class="field">
+      <label for="role">Who is the claimant?</label>
+      <select id="role" name="role">
+        <option value="subcontractor">Subcontractor</option>
+        <option value="supplier">Material supplier</option>
+        <option value="prime">Prime contractor / GC</option>
+        <option value="laborer">Employed laborer or mechanic</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="first">First furnishing</label>
+        <input type="date" id="first" name="first" required>
+      </div>
+      <div class="field">
+        <label for="last">Last furnishing</label>
+        <input type="date" id="last" name="last" required>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="character">Improvement</label>
+        <select id="character" name="character">
+          <option value="residential">Wholly residential</option>
+          <option value="mixed">Partly nonresidential</option>
+          <option value="nonresidential">Wholly nonresidential</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="units">Family units</label>
+        <input type="number" id="units" name="units" min="0" step="1" placeholder="e.g. 1">
+      </div>
+    </div>
+
+    <label class="check"><input type="checkbox" id="written"> Written contract with the owner</label>
+    <label class="check"><input type="checkbox" id="nosubs"> Prime uses no subs or suppliers</label>
+    <label class="check"><input type="checkbox" id="claimantOwns"> Claimant also owns the land</label>
+    <label class="check"><input type="checkbox" id="primeOwns"> Prime also owns the land</label>
+
+    <details>
+      <summary>Already done? (enables compliance checks)</summary>
+      <div class="field">
+        <label for="noticeServed">Preliminary notice served</label>
+        <input type="date" id="noticeServed">
+      </div>
+      <div class="field">
+        <label for="intentServed">Notice of intent served</label>
+        <input type="date" id="intentServed">
+      </div>
+      <div class="field">
+        <label for="filed">Lien claim filed</label>
+        <input type="date" id="filed">
+      </div>
+      <div class="field">
+        <label for="copyServed">Copy of claim served</label>
+        <input type="date" id="copyServed">
+      </div>
+      <div class="field">
+        <label for="actionFiled">Foreclosure action filed</label>
+        <input type="date" id="actionFiled">
+      </div>
+    </details>
+
+    <details>
+      <summary>Evaluation options</summary>
+      <div class="row">
+        <div class="field">
+          <label for="asOf">As of</label>
+          <input type="date" id="asOf">
+        </div>
+        <div class="field">
+          <label for="dueSoon">"Due soon" days</label>
+          <input type="number" id="dueSoon" min="0" step="1" value="14">
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button type="submit" class="primary">Calculate</button>
+      <button type="button" id="example">Load example</button>
+    </div>
+  </form>
+
+  <section>
+    <div class="card" id="results">
+      <h2>Deadlines</h2>
+      <p class="sub">Enter the dates and press Calculate.</p>
+    </div>
+
+    <div class="card" id="jsonCard" hidden>
+      <h2>JSON output</h2>
+      <pre id="json"></pre>
+      <div class="actions">
+        <button type="button" id="copyJson">Copy JSON</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="disclaimer">
+    <strong>Not legal advice.</strong>
+    This tool computes dates from the text of the statute. It does not know your facts, does not
+    account for court decisions construing these sections, and does not create an attorney-client
+    relationship. Public improvement projects under Wis. Stat. s. 779.14 to 779.17 follow a
+    different scheme and are out of scope. Confirm every date independently before acting on it.
+  </div>
+</footer>
+
+<script type="module">
+import { computeDeadlines, InputError, todayISO } from "./src/index.js";
+
+const form = document.getElementById("form");
+const results = document.getElementById("results");
+const jsonCard = document.getElementById("jsonCard");
+const jsonPre = document.getElementById("json");
+
+const value = (id) => document.getElementById(id).value || undefined;
+const checked = (id) => document.getElementById(id).checked;
+
+const STATUS_LABEL = {
+  missed: "Missed",
+  expired: "Expired",
+  "due-today": "Due today",
+  "due-soon": "Due soon",
+  upcoming: "Upcoming",
+  satisfied: "Done",
+  "not-required": "Not required",
+  "pending-event": "Pending",
+  unknown: "Unknown",
+};
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (character) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]
+  );
+}
+
+function readForm() {
+  const rawUnits = value("units");
+  const rawDueSoon = value("dueSoon");
+  return {
+    role: value("role"),
+    firstFurnishing: value("first"),
+    lastFurnishing: value("last"),
+    improvement: {
+      character: value("character"),
+      familyUnits: rawUnits === undefined ? null : Number.parseInt(rawUnits, 10),
+    },
+    hasWrittenContractWithOwner: checked("written"),
+    usesSubcontractors: checked("nosubs") ? false : undefined,
+    claimantIsLandOwner: checked("claimantOwns"),
+    primeIsLandOwner: checked("primeOwns"),
+    preliminaryNoticeServedOn: value("noticeServed"),
+    noticeOfIntentServedOn: value("intentServed"),
+    lienClaimFiledOn: value("filed"),
+    lienClaimCopyServedOn: value("copyServed"),
+    foreclosureActionFiledOn: value("actionFiled"),
+    asOf: value("asOf"),
+    dueSoonWithinDays: rawDueSoon === undefined ? 14 : Number.parseInt(rawDueSoon, 10),
+  };
+}
+
+function renderDeadline(deadline) {
+  const relative =
+    deadline.daysRemaining == null
+      ? ""
+      : deadline.daysRemaining >= 0
+        ? `${deadline.daysRemaining} days left`
+        : `${Math.abs(deadline.daysRemaining)} days ago`;
+
+  const parts = [];
+  parts.push(`<li>
+    <div class="dl-head">
+      <span class="pill ${deadline.status}">${STATUS_LABEL[deadline.status] ?? deadline.status}</span>
+      <span class="dl-label">${escapeHtml(deadline.label)}</span>
+      <span class="dl-date">${deadline.dueDate ?? "—"}</span>
+      <span class="dl-rel">${relative}</span>
+    </div>`);
+
+  parts.push(`<div class="dl-meta">
+      <a href="${deadline.statute.url}" target="_blank" rel="noopener">${escapeHtml(deadline.statute.cite)}</a>`);
+  if (deadline.basis) {
+    parts.push(` · ${escapeHtml(deadline.basis.summary)}`);
+  }
+  parts.push(`</div>`);
+
+  if (deadline.adjustment) {
+    parts.push(`<div class="dl-note">↳ ${escapeHtml(deadline.adjustment.reason)}${
+      deadline.adjustment.statute ? ` <em>${escapeHtml(deadline.adjustment.statute)}</em>` : ""
+    }</div>`);
+  }
+  if (deadline.completedOn) {
+    parts.push(`<div class="dl-note">↳ Recorded as done on ${deadline.completedOn}.</div>`);
+  }
+  for (const note of deadline.notes) {
+    parts.push(`<div class="dl-note">${escapeHtml(note)}</div>`);
+  }
+  parts.push(`</li>`);
+  return parts.join("");
+}
+
+function render(result) {
+  const html = [];
+  html.push(`<h2>Deadlines</h2>`);
+  html.push(`<div class="notice-box"><strong>Preliminary notice analysis</strong>${escapeHtml(result.notice.explanation)}</div>`);
+
+  for (const warning of result.warnings) {
+    html.push(`<div class="warn">${escapeHtml(warning.message)}</div>`);
+  }
+
+  html.push(`<ol class="deadlines">${result.deadlines.map(renderDeadline).join("")}</ol>`);
+  results.innerHTML = html.join("");
+
+  jsonPre.textContent = JSON.stringify(result, null, 2);
+  jsonCard.hidden = false;
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  try {
+    render(computeDeadlines(readForm()));
+  } catch (error) {
+    const message = error instanceof InputError ? error.message : `Unexpected error: ${error.message}`;
+    results.innerHTML = `<h2>Deadlines</h2><div class="err">${escapeHtml(message)}</div>`;
+    jsonCard.hidden = true;
+  }
+});
+
+document.getElementById("example").addEventListener("click", () => {
+  document.getElementById("role").value = "subcontractor";
+  document.getElementById("first").value = "2026-04-06";
+  document.getElementById("last").value = "2026-05-22";
+  document.getElementById("character").value = "residential";
+  document.getElementById("units").value = "1";
+  document.getElementById("asOf").value = "2026-05-25";
+  form.requestSubmit();
+});
+
+document.getElementById("copyJson").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(jsonPre.textContent);
+  const button = document.getElementById("copyJson");
+  button.textContent = "Copied";
+  setTimeout(() => { button.textContent = "Copy JSON"; }, 1400);
+});
+
+document.getElementById("asOf").value = todayISO();
+</script>
+</body>
+</html>
